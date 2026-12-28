@@ -1,0 +1,8 @@
+{
+  "appId": "com.shajra.vip.app",
+  "appName": "Shajra-e-Nasab VIP",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

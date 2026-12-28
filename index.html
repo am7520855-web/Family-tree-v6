@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Shajra-e-Nasab VIP</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app" id="appRoot">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-badge">SN</div>
+            <div>
+                <div class="brand-title" id="headerTitle">Shajra-e-Nasab VIP</div>
+                <div class="brand-sub">bin / bint Lineage &bull; Full Screen &bull; 50x HD PNG &bull; Offline PDF</div>
+            </div>
+        </div>
+        <div class="toolbar">
+            <button class="btn btn-primary" onclick="openMemberModal()">+ Add Member</button>
+            <button class="btn btn-ghost active" id="tabTree" onclick="switchView('tree')">Tree</button>
+            <button class="btn btn-ghost" id="tabDir" onclick="switchView('dir')">Directory</button>
+            <button class="btn btn-ghost" id="tabStats" onclick="switchView('stats')">Stats</button>
+            <button class="btn btn-ghost" id="fsBtn" onclick="toggleFullScreen()">Full Screen</button>
+            <button class="btn btn-ghost" id="fitBtn" onclick="togglePhotoFit()">Fit: Full Pic</button>
+            <button class="btn btn-gold" onclick="openPngModal()">50x HD PNG</button>
+            <button class="btn btn-gold" onclick="openPdfModal()">Export VIP PDF</button>
+            <button class="btn btn-ghost" onclick="window.print()">Print</button>
+            <button class="btn btn-ghost" onclick="exportJSON()">Backup JSON</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('jsonFileInput').click()">Restore</button>
+            <button class="btn btn-ghost" onclick="exportCSV()">CSV</button>
+            <button class="btn btn-danger" onclick="newBlankTree()">New Blank</button>
+            <button class="btn btn-ghost" onclick="resetSampleTree()">Sample</button>
+            <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" onchange="importJSON(event)">
+        </div>
+    </header>
+
+    <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="Search name, city, generation..." oninput="renderAll()">
+        <select id="genFilter" onchange="renderAll()">
+            <option value="all">All Generations</option>
+        </select>
+        <button class="btn btn-soft" id="autoLayoutBtn" onclick="toggleAutoLayout()">Auto VIP Layout: ON</button>
+        <button class="btn btn-soft" id="dragLockBtn" onclick="toggleDragLock()">Drag: Unlocked</button>
+        <button class="btn btn-soft" id="snapBtn" onclick="toggleSnap()">Snap: 24px</button>
+        <button class="btn btn-soft" onclick="resetAutoLayout()">Reset Auto Layout</button>
+        <button class="btn btn-soft" onclick="toggleInspector()">Inspector</button>
+        <div class="legend">
+            <span class="legend-item"><span class="leg-nikah"></span> Nikah / Spouse</span>
+            <span class="legend-item"><span class="leg-child"></span> Walid/Walida &rarr; Aulad</span>
+        </div>
+    </div>
+
+    <div class="workspace">
+        <div class="view-panel">
+            <div class="viewport" id="viewport">
+                <div class="tree-stage" id="treeStage">
+                    <svg id="treeSvg"></svg>
+                    <div id="treeNodes"></div>
+                </div>
+            </div>
+
+            <div class="panel-scroll hidden" id="dirView">
+                <div class="card">
+                    <h2 style="margin-bottom:10px;color:var(--emerald-900);">Shajra-e-Nasab Directory</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Photo</th>
+                                    <th>Name &amp; Shajra-e-Nasab</th>
+                                    <th>Gen</th>
+                                    <th>Walid</th>
+                                    <th>Walida</th>
+                                    <th>Spouse(s)</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dirTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-scroll hidden" id="statsView">
+                <div class="stats-grid" id="statsCards"></div>
+                <div class="card" id="genBreakdown"></div>
+            </div>
+
+            <div class="zoom-bar" id="zoomBar">
+                <button class="btn btn-soft" onclick="zoomBy(-0.12)">-</button>
+                <span class="zoom-label" id="zoomLabel">100%</span>
+                <button class="btn btn-soft" onclick="zoomBy(0.12)">+</button>
+                <button class="btn btn-soft" onclick="fitTreeToView()">Fit</button>
+                <button class="btn btn-soft" onclick="toggleFullScreen()">Full Screen</button>
+            </div>
+        </div>
+
+        <aside class="inspector" id="inspector">
+            <div class="insp-head">
+                <div>
+                    <div style="font-size:13px;font-weight:900;color:var(--emerald-950);">Member Inspector</div>
+                    <div style="font-size:11px;color:var(--emerald-800);">Full Shajra-e-Nasab</div>
+                </div>
+                <button class="btn btn-soft" onclick="toggleInspector()">X</button>
+            </div>
+            <div class="insp-body" id="inspectorBody"></div>
+        </aside>
+    </div>
+</div>
+
+<div class="modal-backdrop hidden" id="memberModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h3 id="memberModalTitle">Add Family Member</h3>
+            <button class="btn btn-ghost" onclick="closeMemberModal()">X</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="editMemberId">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Full Name *</label>
+                    <input type="text" id="mName" placeholder="e.g. Abdul Jabbar">
+                </div>
+                <div class="field">
+                    <label>Gender</label>
+                    <select id="mGender">
+                        <option value="male">Male (bin)</option>
+                        <option value="female">Female (bint)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Generation (1 = Oldest)</label>
+                    <input type="number" id="mGen" min="1" max="15" value="1">
+                </div>
+                <div class="field">
+                    <label>Birth Year</label>
+                    <input type="text" id="mBirth" placeholder="e.g. 1955">
+                </div>
+                <div class="field">
+                    <label>Status</label>
+                    <select id="mLiving" onchange="toggleDeathField()">
+                        <option value="1">Living</option>
+                        <option value="0">Deceased</option>
+                    </select>
+                </div>
+                <div class="field" id="deathFieldWrap">
+                    <label>Death Year</label>
+                    <input type="text" id="mDeath" placeholder="e.g. 2020">
+                </div>
+                <div class="field">
+                    <label>Walid (Father)</label>
+                    <select id="mFather"></select>
+                </div>
+                <div class="field">
+                    <label>Walida (Mother)</label>
+                    <select id="mMother"></select>
+                </div>
+                <div class="field">
+                    <label>City / Village</label>
+                    <input type="text" id="mCity" placeholder="e.g. Khanewal">
+                </div>
+                <div class="field">
+                    <label>Occupation / Notes Tag</label>
+                    <input type="text" id="mPhone" placeholder="Phone or profession">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Spouses / Nikah Links</label>
+                <div id="spouseListBox" style="display:flex;flex-direction:column;gap:6px;"></div>
+                <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+                    <select id="newSpouseSelect" style="flex:1;min-width:180px;"></select>
+                    <select id="newSpouseStatus">
+                        <option value="Married">Married</option>
+                        <option value="Widowed">Widowed</option>
+                        <option value="Divorced">Divorced</option>
+                    </select>
+                    <button type="button" class="btn btn-soft" onclick="addSpouseRow()">+ Link Spouse</button>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Daba Photo Upload</label>
+                <div class="dropzone" id="photoDropzone" onclick="document.getElementById('photoInput').click()">
+                    <div style="font-size:12.5px;font-weight:800;color:var(--emerald-900);">Click or Drag &amp; Drop Photo</div>
+                    <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoFile(event)">
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+                    <img id="photoPreview" class="tbl-thumb" style="width:64px;height:78px;display:none;" alt="Preview">
+                    <button type="button" class="btn btn-danger" onclick="clearMemberPhoto()">Remove Photo</button>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Notes</label>
+                <textarea id="mNotes" rows="2"></textarea>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-soft" onclick="closeMemberModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveMemberFromModal()">Save Member</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop hidden" id="pngModal">
+    <div class="modal" style="width:560px;">
+        <div class="modal-head">
+            <h3>50x HD PNG Export</h3>
+            <button class="btn btn-ghost" onclick="closePngModal()">X</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Resolution Tier</label>
+                    <select id="ultraScale" onchange="updatePngInfo()">
+                        <option value="50" selected>50x HD (Safe Clamped)</option>
+                        <option value="8">8x Ultra</option>
+                        <option value="6">6x Pro</option>
+                        <option value="4">4x High-DPI</option>
+                        <option value="2">2x HD</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Background</label>
+                    <select id="ultraBg" onchange="updatePngInfo()">
+                        <option value="ivory">Royal Ivory</option>
+                        <option value="white">Pure White</option>
+                        <option value="emerald">Emerald Archive</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700;">
+                <label><input type="checkbox" id="ultraHeader" checked onchange="updatePngInfo()"> Include Header</label>
+                <label><input type="checkbox" id="ultraSeal" checked onchange="updatePngInfo()"> Include VIP Seal</label>
+            </div>
+            <div class="info-box" id="pngInfo"></div>
+            <div class="progress-wrap hidden" id="pngProgressWrap">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+                    <span id="pngProgressText">Preparing...</span>
+                    <span id="pngProgressPct">0%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="pngProgressBar"></div></div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-soft" onclick="closePngModal()">Close</button>
+            <button class="btn btn-gold" id="pngDownloadBtn" onclick="exportUltraPNG()">Download PNG</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop hidden" id="pdfModal">
+    <div class="modal" style="width:560px;">
+        <div class="modal-head">
+            <h3>Export Offline VIP PDF</h3>
+            <button class="btn btn-ghost" onclick="closePdfModal()">X</button>
+        </div>
+        <div class="modal-body">
+            <div class="field">
+                <label>Title</label>
+                <input type="text" id="pdfTitle" oninput="updatePdfInfo()">
+            </div>
+            <div class="info-box" id="pdfInfo"></div>
+            <div class="progress-wrap hidden" id="pdfProgressWrap">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+                    <span id="pdfProgressText">Preparing...</span>
+                    <span id="pdfProgressPct">0%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="pdfProgressBar"></div></div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-soft" onclick="closePdfModal()">Close</button>
+            <button class="btn btn-gold" id="pdfDownloadBtn" onclick="exportNativePDF()">Download PDF</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop hidden" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" class="lightbox-img" alt="Full Photo" onclick="event.stopPropagation()">
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="./app.js"></script>
+</body>
+</html>
